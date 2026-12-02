@@ -355,6 +355,9 @@ Core Motion, leaving one of the rider's places), collects the route and the bike
 them over the realtime socket, and tells the server when the ride starts and ends. The Android SDK
 has the same recorder with the same names.
 
+Without a connected bike a ride cannot be told from a walk by its route, so the recorder starts no
+ride while Core Motion reports walking or running.
+
 The recorder decides when to collect; the server makes the ride. Shortly after a ride ends the
 server can trim, split or cancel it (a car trip, a stop that was two rides). `state` is a live
 estimate for the app's ride UI; read the finished ride from `vehicles/{uuid}/rides`.
