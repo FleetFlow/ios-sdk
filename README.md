@@ -355,6 +355,9 @@ Core Motion, leaving one of the rider's places), collects the route and the bike
 them over the realtime socket, and tells the server when the ride starts and ends. The Android SDK
 has the same recorder with the same names.
 
+Standing still, one location and speed sample is uploaded every 10 seconds instead of every fix;
+moving fixes (3 km/h or faster, or 10 m on) are all uploaded.
+
 Without a connected bike a ride cannot be told from a walk by its route, so the recorder starts no
 ride while Core Motion reports walking or running.
 
