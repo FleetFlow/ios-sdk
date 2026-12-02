@@ -41,6 +41,7 @@ it needs (SwiftyJSON, and TwilioVoice for `FleetFlowVoice`).
 | `FleetFlowThreadsUI` | SwiftUI components for threads (message rows, call cards, composer, ...). |
 | `FleetFlowArticles` | Help-centre articles and collections, their renderer and the in-app link handler. |
 | `FleetFlowVoice` | In-app calls to the organization (Twilio Voice). |
+| `FleetFlowRides` | Ride recording: notices rides, collects the route and the bike's readings. |
 
 ```swift
 .product(name: "FleetFlowThreadsUI", package: "ios-sdk")
@@ -346,6 +347,95 @@ with the app's `onOpenArticle`; other links go to `onOpenURL`, or by default to 
 (SFSafariViewController). `FFMarkdownText` renders markdown (headings, lists, emphasis, code,
 quotes, links, bare URLs, YouTube thumbnail cards) and sends every tap through the handler.
 
+## Ride recording
+
+`FleetFlowRides` records the rider's rides. A separate product, so apps that don't record rides don't
+link location code. `FFRideRecorder` notices when a ride starts (the connected bike's speed, movement,
+Core Motion, leaving one of the rider's places), collects the route and the bike's readings, sends
+them over the realtime socket, and tells the server when the ride starts and ends. The Android SDK
+has the same recorder with the same names.
+
+The recorder decides when to collect; the server makes the ride. Shortly after a ride ends the
+server can trim, split or cancel it (a car trip, a stop that was two rides). `state` is a live
+estimate for the app's ride UI; read the finished ride from `vehicles/{uuid}/rides`.
+
+```swift
+import FleetFlowRides
+
+let recorder = FFRideRecorder.shared
+recorder.delegate = self
+
+// Automatic recording for the rider's bike. Call it on launch (also a background launch), each
+// time the app comes to the foreground and when the bike changes. Call stop() when the rider
+// withdraws consent or signs out.
+recorder.start(vehicleUUID: vehicleUUID)
+recorder.stop()
+
+// From the app's Bluetooth layer. The bike defaults to the connected one.
+recorder.bikeConnected(vehicleUUID: vehicleUUID)
+recorder.bikeIsNearby()                        // every few seconds while connected
+recorder.recordBikeSpeed(18.5)                 // km/h
+recorder.recordBattery(82)                     // percent
+recorder.recordOdometer(1_254_300)             // metres
+recorder.recordBikeTelemetry("cadence", value: 71)   // a ride_telemetry field name
+recorder.bikeDisconnected(vehicleUUID: vehicleUUID)
+
+// A ride the rider starts themselves (navigation, a button). Recorded at once.
+recorder.beginRide()                           // the bike given to start, or beginRide(vehicleUUID:)
+recorder.stopExplicitRide()                    // ends it; stopExplicitRide(endRide: false) lets it end on its own
+
+// The rider's "end ride" for whatever ride is being recorded.
+await recorder.endRide()
+
+// The app ended a ride with its own request (a ride this phone is not recording).
+recorder.rideEndedElsewhere(vehicleUUID: vehicleUUID, rideUUID: rideUUID)
+
+// The rider's places changed.
+recorder.placeAnchorsChanged()
+```
+
+`bikeIsNearby()` is the recorder's clock while a bike is connected: during a ride it checks whether
+the ride is over, outside a ride it sends the phone's position as the bike's.
+
+`recorder.state` (`@Published`, an `FFRideRecorderState`) has `phase` (`idle`, `candidate`,
+`recording`, `ending`), `vehicleUUID`, `rideUUID`, `startedAt`, `distanceMeters`, `speedKmh`,
+`isExplicitRide`, `missingPermissions` (`location`, `backgroundLocation`, `motion`), `lastError`
+and `isRecording`. `recorder.isRecordingRide(vehicleUUID:rideUUID:)` tells whether a given ride is
+the one this phone is recording.
+
+`FFRideRecorderDelegate` is what stays in the app; every method is optional:
+
+```swift
+func rideRecorder(_ recorder: FFRideRecorder, rideStarted vehicleUUID: String)
+func rideRecorder(_ recorder: FFRideRecorder, rideEnded ride: FFRecordedRide)   // rideUUID, vehicleUUID, distanceMeters, reason, outcome
+func rideRecorder(_ recorder: FFRideRecorder, locationRecorded location: CLLocation, vehicleUUID: String)
+func rideRecorderPlaceAnchors(_ recorder: FFRideRecorder) -> [FFRidePlaceAnchor]   // home, work, ...
+func rideRecorder(_ recorder: FFRideRecorder, breadcrumb message: String, payload: [String: Any])   // for the app's diagnostics
+func rideRecorder(_ recorder: FFRideRecorder, error message: String, error: Error?, fingerprint: String)
+```
+
+`FFRecordedRide.outcome` says what the server did with the end: `ended`, `alreadyEnded`, `pending`
+(not delivered; the recorder sends it again later) or `failed`.
+
+Consent and permissions are the app's job. The recorder shows no UI and never asks for location
+access: without it `state.missingPermissions` says so and nothing is recorded. The app asks the rider for
+consent to record rides and for location access, **Always** for rides that start with the app closed.
+Core Motion asks for Motion & Fitness access the first time the recorder uses it; set
+`recorder.usesMotionActivity = false` before `start` to record without it.
+
+Info.plist:
+
+| Key | Why |
+|---|---|
+| `NSLocationWhenInUseUsageDescription` | Location access. |
+| `NSLocationAlwaysAndWhenInUseUsageDescription` | Rides that start while the app is closed. |
+| `NSMotionUsageDescription` | Telling cycling from driving. |
+| `UIBackgroundModes`: `location` | Recording with the screen off. |
+| `UIBackgroundModes`: `bluetooth-central` | Only when the app talks to the bike in the background. |
+
+iOS starts the app in the background for a location event (a significant location change, a visit,
+leaving a place). Call `start(vehicleUUID:)` on that launch too, as soon as the session is restored.
+
 ## Full documentation
 
 Start with the official docs at the **iOS SDK** tab:
@@ -356,11 +446,11 @@ Start with the official docs at the **iOS SDK** tab:
 
 Every product is released as a signed binary XCFramework. `scripts/build_xcframework.sh` builds the core
 (`FleetFlowSDK.xcodeproj`); `scripts/build_addon_xcframeworks.sh` then builds `FleetFlowThreads`,
-`FleetFlowThreadsUI`, `FleetFlowArticles` and `FleetFlowVoice` against that core XCFramework (`CORE_XCFRAMEWORK`),
+`FleetFlowThreadsUI`, `FleetFlowArticles`, `FleetFlowVoice` and `FleetFlowRides` against that core XCFramework (`CORE_XCFRAMEWORK`),
 from `release/project.yml` with XcodeGen. The add-ons don't contain SwiftyJSON: they use the copy inside the core.
 `scripts/render_public_package.py` writes the public `Package.swift`: each product is its binary plus a small source
 target that links the binaries and packages it needs at runtime. For a locally signed build (the workflow's
-`signed_build_tag`), upload all five `<Product>.xcframework.zip` files to that private release.
+`signed_build_tag`), upload all six `<Product>.xcframework.zip` files to that private release.
 
 Set `SDK_SIGNING_IDENTITY` to an Apple Development or Apple Distribution identity installed in the build machine's keychain before running the build scripts. The GitHub workflow reads this from the `IOS_SDK_SIGNING_IDENTITY` repository variable. Keep the publisher Team ID consistent across releases.
 
