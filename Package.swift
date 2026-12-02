@@ -22,8 +22,8 @@ let package = Package(
 	targets: [
 		.binaryTarget(
 			name: "FleetFlowSDK",
-			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.1/FleetFlowSDK.xcframework.zip",
-			checksum: "6ee18ae7907e3a7497c52bfe9b078c2c51533907fe9b26e9d0770a21aa94a125"
+			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.2/FleetFlowSDK.xcframework.zip",
+			checksum: "eb4d3d262731a7c0943d90ff6f0bf01499ad4e6e06f9fd918affd1769178ffa1"
 		),
 		.target(
 			name: "FleetFlowSDKDependencies",
@@ -32,8 +32,8 @@ let package = Package(
 		),
 		.binaryTarget(
 			name: "FleetFlowThreads",
-			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.1/FleetFlowThreads.xcframework.zip",
-			checksum: "9988139e0ad9dc45861fd912a79b41d45b2d0e9ff431e386a73f6d77e78884fe"
+			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.2/FleetFlowThreads.xcframework.zip",
+			checksum: "d55a19f5821012f1fe7914e21eab1c75155818acb73280b381bc9ef9e1bc3443"
 		),
 		.target(
 			name: "FleetFlowThreadsDependencies",
@@ -42,8 +42,8 @@ let package = Package(
 		),
 		.binaryTarget(
 			name: "FleetFlowArticles",
-			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.1/FleetFlowArticles.xcframework.zip",
-			checksum: "81eeafe45a6e7cf1a62ad2138ea8c43093bd32f23d0f2516a622674793d70866"
+			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.2/FleetFlowArticles.xcframework.zip",
+			checksum: "2aa03e999dc82c91bae7a20758cbd26b289813f2edfc0063f78957f34ba1e79a"
 		),
 		.target(
 			name: "FleetFlowArticlesDependencies",
@@ -52,8 +52,8 @@ let package = Package(
 		),
 		.binaryTarget(
 			name: "FleetFlowThreadsUI",
-			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.1/FleetFlowThreadsUI.xcframework.zip",
-			checksum: "f746a9dff21bc760998c918db86856eaa17b5a91dd5a34292e7065ed84d2daf9"
+			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.2/FleetFlowThreadsUI.xcframework.zip",
+			checksum: "8f5ee2fb42038c87fbbc9ec676a55dae9b533a38563f0eb6bfcb95a64dac6656"
 		),
 		.target(
 			name: "FleetFlowThreadsUIDependencies",
@@ -62,8 +62,8 @@ let package = Package(
 		),
 		.binaryTarget(
 			name: "FleetFlowVoice",
-			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.1/FleetFlowVoice.xcframework.zip",
-			checksum: "2563dc3512c1f5313f430c7a56bb35a4b6fa1ee3b33045a66593f7fb7b09f2bf"
+			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.2/FleetFlowVoice.xcframework.zip",
+			checksum: "89877879dac34817464ff4bc66a87b23a6d6a2cc9ee4472d3acf2b3f1cab1284"
 		),
 		.target(
 			name: "FleetFlowVoiceDependencies",
@@ -72,8 +72,8 @@ let package = Package(
 		),
 		.binaryTarget(
 			name: "FleetFlowRides",
-			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.1/FleetFlowRides.xcframework.zip",
-			checksum: "df0517d46aa909e0438b0c2b592b6305f48b84e409cd91192b90b62faff9b06f"
+			url: "https://github.com/FleetFlow/ios-sdk/releases/download/v2.2.2/FleetFlowRides.xcframework.zip",
+			checksum: "cfc72ced074536a47e8400a697a27d4c054106548f836b704300b91ce3a5e6d5"
 		),
 		.target(
 			name: "FleetFlowRidesDependencies",
