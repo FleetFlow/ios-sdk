@@ -442,6 +442,25 @@ Info.plist:
 iOS starts the app in the background for a location event (a significant location change, a visit,
 leaving a place). Call `start(vehicleUUID:)` on that launch too, as soon as the session is restored.
 
+## Analytics
+
+Shows the app's users on the Analytics page (Live View) in FleetFlow: who is in the app right now, where they are
+(from their IP address, which isn't stored), which screens they look at and how far they get towards a purchase. No
+signed-in customer is needed; the app is added to the organization's analytics on its first session.
+
+```swift
+FleetFlow.shared.enableAnalytics()   // once, after configure(); remembered on the next launch
+
+FleetFlow.shared.trackScreen("Vehicle")
+FleetFlow.shared.trackEvent("add_to_cart", properties: ["product": "Battery 500"])
+FleetFlow.shared.trackEvent("begin_checkout")
+FleetFlow.shared.trackEvent("purchase", properties: ["order": "1042"])
+```
+
+A session starts when the app comes to the foreground, stays live with a heartbeat every 30 seconds and ends when it
+goes to the background (coming back within 30 minutes continues it). `add_to_cart`, `begin_checkout` and `purchase`
+show under Customer behavior. `disableAnalytics()` stops it.
+
 ## Full documentation
 
 Start with the official docs at the **iOS SDK** tab:
