@@ -311,6 +311,21 @@ ScrollView {
 .ffLinkHandler(onOpenArticle: { uuid in openedArticle = uuid })
 ```
 
+**Animated conversations with a custom composer**
+
+Keep one `@StateObject private var motion = FFThreadComposerMotion()` per conversation.
+Use `FFThreadMessageList(store: store, motion: motion)` in place of the scroll view above.
+Apply `.ffThreadSendOverlay(motion)` after the composer inset and before `.ffThreadsTheme`.
+Report the text field and attachment strip frames in global coordinates to `motion.textFrame`
+and `motion.photoStrip`. After a successful text send, pass the optimistic message's
+`clientMessageID ?? id` and text to `motion.sentText(id:text:)`.
+
+Enable `stackPhotos` on `FFThreadsTheme` for swipeable multi-photo messages. Mixed attachments
+and failed sends keep the grid. For a separate upload request, set `motion.postingPhotosID`
+to the message's client ID before posting. On success call `motion.sentPhotos` with that ID
+and small thumbnails before clearing the strip. Clear the pending ID on failure. Set
+`animateMessages` to false to disable message transitions.
+
 - `FFThreadMessageRow` picks the customer bubble, team/assistant bubble (with the sender's name),
   system caption or `FFCallLogCard`; unknown messages render nothing.
 - `FFCallLogCard(call:timestamp:recordingProvider:)` plays the voicemail and recordings with
