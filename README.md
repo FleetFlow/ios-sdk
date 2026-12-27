@@ -495,3 +495,23 @@ target that links the binaries and packages it needs at runtime. For a locally s
 Set `SDK_SIGNING_IDENTITY` to an Apple Development or Apple Distribution identity installed in the build machine's keychain before running the build scripts. The GitHub workflow reads this from the `IOS_SDK_SIGNING_IDENTITY` repository variable. Keep the publisher Team ID consistent across releases.
 
 The script signs the completed XCFramework with an Apple timestamp, verifies it, creates the ZIP without macOS metadata, then verifies an extracted copy before calculating the SwiftPM checksum. Missing signing configuration stops the release.
+
+## Model combination images
+
+Use a signed-in customer token and the same tenant's API key to resolve an active catalog image.
+Organization requests require the corresponding model image permissions.
+Each combination specifies a configuration UUID and a complete map of option group keys to value UUIDs.
+
+```swift
+let query: [String: Any] = ["configuration": "pro", "options": ["color": "red"]]
+let preview = try await sdk.customer("v5").models(modelUUID).image().get(query)
+let images = sdk.organization("v1").models(modelUUID).images()
+let rows = try await images.get(["configuration_uuid": configurationUUID, "missing": true])
+let combinations: [[String: Any]] = [
+    ["model_configuration_uuid": configurationUUID, "selected_option_values": ["color": redValueUUID]]
+]
+let json = try JSONSerialization.data(withJSONObject: combinations)
+_ = try await images.postMultipart(imageData: jpeg, fields: ["combinations": String(decoding: json, as: UTF8.self)])
+_ = try await images.post(["source_configuration_uuid": configurationUUID, "model_configuration_uuid": targetUUID])
+_ = try await images.delete(["combinations": combinations])
+```
